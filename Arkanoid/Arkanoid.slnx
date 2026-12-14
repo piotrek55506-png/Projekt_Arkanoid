@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Pilka.vcxproj" />
+  <Project Path="Arkanoid.vcxproj" Id="42e7dc68-ae5a-4d88-9b70-16252c94500b" />
 </Solution>
