@@ -5,14 +5,23 @@ const float Game::width = 640.f;
 const float Game::height = 480.f;
 
 Game::Game()
-	: m_window({ static_cast<unsigned int>(width), static_cast<unsigned int>(height) }, "Gra"),
-	m_deltaClock(),
-	m_paletka(320.f, 440.f, 100.f, 20.f, 8.f),
+	: m_paletka(320.f, 440.f, 100.f, 20.f, 8.f),
 	m_pilka(320.f, 250.f, 4.f, 3.f, 8.f),
 	m_bloki(),
-	m_licznik(0)
+	m_licznik(0),
+	m_gameOver(false)
 {
-	m_window.setFramerateLimit(60);
+	reset();
+}
+
+void Game::reset()
+{
+	m_paletka = Paletka(width / 2.f, height - 40.f, 100.f, 20.f, 8.f);
+	m_pilka = Pilka(width / 2.f, height / 2.f, 4.f, 3.f, 8.f);
+	m_bloki.clear();
+	m_licznik = 0;
+	m_gameOver = false;
+
 	const int ILOSC_KOLUMN = 6;
 	const int ILOSC_WIERSZY = 7;
 	const float ROZMIAR_BLOKU_Y = 25.f;
@@ -29,30 +38,15 @@ Game::Game()
 		}
 	}
 }
-void Game::run()
-{
-	while (m_window.isOpen())
-	{
-		sf::Time dt = m_deltaClock.restart();
-		processEvents();
-		update(dt);
-		render();
-	}
-}
-void Game::processEvents()
-{
-	sf::Event event;
-	while (m_window.pollEvent(event))
-	{
-		if (event.type == sf::Event::Closed)
-		{
-			m_window.close();
-		}
-	}
-}
+
 void Game::update(sf::Time dt)
 {
 	(void)dt;
+
+	if (m_gameOver)
+	{
+		return;
+	}
 
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left))
 	{
@@ -74,7 +68,8 @@ void Game::update(sf::Time dt)
 	if (m_pilka.getY() - m_pilka.getR() >= height)
 	{
 		std::cout << "YOU LOST!\nGAME OVER!\nGained points: " << m_licznik << "\n";
-		m_window.close();
+		m_gameOver = true;
+		return;
 	}
 
 	sf::FloatRect ballBounds(
@@ -107,18 +102,16 @@ void Game::update(sf::Time dt)
 	if (destroyedCounter == m_bloki.size())
 	{
 		std::cout << "YOU WON!\nGained Points: " << m_licznik << "\n";
-		m_window.close();
+		m_gameOver = true;
 	}
 }
 
-void Game::render()
+void Game::render(sf::RenderTarget& target)
 {
-	m_window.clear();
-	m_paletka.draw(m_window);
-	m_pilka.draw(m_window);
+	m_paletka.draw(target);
+	m_pilka.draw(target);
 	for (int i = 0; i < m_bloki.size(); i++)
 	{
-		m_bloki[i].draw(m_window);
+		m_bloki[i].draw(target);
 	}
-	m_window.display();
 }

@@ -1,8 +1,108 @@
-﻿#include "Game.h"
+﻿#include <iostream>
+#include <SFML/Graphics.hpp>
+#include "Game.h"
+#include "Menu.h"
+
+
+enum class GameState { Menu, Playing, Scores, Exiting };
 
 int main()
 {
-    Game game;
-    game.run();
-    return 0;
+	//sterowanie
+	std::cout << "--Sterowanie--\n\n[DownArrow]/[UpArrow] - wybor opcji w menu\n[Enter] - Zatwierdz opcje\n[Esc] - Powrot do menu\n[LeftArrow] - ruch paletki w lewo\n[RightArrow] - ruch paletki w prawo\n\n";
+
+	sf::RenderWindow window(sf::VideoMode(640.f, 480.f), "Arkanoid");
+	window.setFramerateLimit(60);
+
+	Menu menu(static_cast<float>(window.getSize().x), static_cast<float>(window.getSize().y));
+	Game game;
+	GameState currentState = GameState::Menu;
+
+	sf::Clock m_deltaClock;
+
+	while (window.isOpen())
+	{
+		sf::Time dt = m_deltaClock.restart();
+
+		sf::Event event;
+		while (window.pollEvent(event))
+		{
+			if (event.type == sf::Event::Closed)
+			{
+				window.close();
+			}
+
+			if (event.type == sf::Event::KeyPressed)
+			{
+				if (currentState == GameState::Menu)
+				{
+					if (event.key.code == sf::Keyboard::Up)
+					{
+						menu.przesunG();
+					}
+					else if (event.key.code == sf::Keyboard::Down)
+					{
+						menu.przesunD();
+					}
+					else if (event.key.code == sf::Keyboard::Enter)
+					{
+						int selected = menu.getSelectedItem();
+						if (selected == 0)
+						{
+							game.reset();
+							currentState = GameState::Playing;
+						}
+						else if (selected == 1)
+						{
+							std::cout << "Ostatnie wyniki\n";
+							currentState = GameState::Scores;
+						}
+						else if (selected == 2)
+						{
+							currentState = GameState::Exiting;
+							window.close();
+						}
+					}
+				}
+				else if (currentState == GameState::Playing)
+				{
+					if (event.key.code == sf::Keyboard::Escape)
+					{
+						currentState = GameState::Menu;
+					}
+				}
+				else if (currentState == GameState::Scores)
+				{
+					if (event.key.code == sf::Keyboard::Escape)
+					{
+						currentState = GameState::Menu;
+					}
+				}
+			}
+		}
+		if (currentState == GameState::Playing)
+		{
+			game.update(dt);
+		}
+
+		window.clear();
+
+		if (currentState == GameState::Menu)
+		{
+			menu.draw(window);
+		}
+		else if (currentState == GameState::Playing)
+		{
+			game.render(window);
+		}
+		else if (currentState == GameState::Scores)
+		{
+			//dodaj cos w przyszlosci
+		}
+
+		window.display();
+	}
+
+	return 0;
 }
+
