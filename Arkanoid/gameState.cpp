@@ -7,8 +7,9 @@
 #include "Pilka.h"
 #include "Stone.h"
 
-void gameState::capture(int l, const Paletka& pal, const Pilka& pil, const std::vector<Stone>& bloki)
+void gameState::capture(int r, int l, const Paletka& pal, const Pilka& pil, const std::vector<Stone>& bloki)
 {
+	rekord = r;
 	licznik = l;
 	paddlePosition = sf::Vector2f(pal.getX(), pal.getY());
 	ballPosition = sf::Vector2f(pil.getX(), pil.getY());
@@ -39,6 +40,19 @@ bool gameState::saveToFile(const std::string& filename)
 		file << blocks[i].x << " " << blocks[i].y << " " << blocks[i].hp << "\n";
 	}
 
+	file.close();
+	return true;
+}
+
+bool gameState::saveRekord(const std::string& filename)
+{
+	std::ofstream file(filename);
+	if (!file.is_open())
+	{
+		return false;
+	}
+
+	file << rekord << "\n";
 	file.close();
 	return true;
 }
@@ -88,11 +102,30 @@ bool gameState::loadFromFile(const std::string& filename)
 	return true;
 }
 
-void gameState::apply(Paletka& p, Pilka& b, std::vector<Stone>& stones, int& l, const sf::Vector2f wymiaryBloku)
+bool gameState::loadRekord(const std::string& filename)
+{
+	std::ifstream file(filename);
+	if (!file.is_open())
+	{
+		return false;
+	}
+
+	if (!(file >> rekord))
+	{
+		return false;
+	}
+
+	file.close();
+	return true;
+}
+
+void gameState::apply(Paletka& p, Pilka& b, std::vector<Stone>& stones, Scores& s, int& l, const sf::Vector2f wymiaryBloku)
 {
 	p.setPosision(paddlePosition);
 	b.reset(ballPosition, ballVelocity);
 	l = licznik;
+	s.zapiszWynik(rekord);
+	s.WyznaczRekord();
 
 	sf::Vector2f size(wymiaryBloku.x, wymiaryBloku.y);
 	stones.clear();

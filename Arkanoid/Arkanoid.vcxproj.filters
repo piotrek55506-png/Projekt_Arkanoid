@@ -36,6 +36,9 @@
     <ClCompile Include="gameState.cpp">
       <Filter>Pliki źródłowe</Filter>
     </ClCompile>
+    <ClCompile Include="Scores.cpp">
+      <Filter>Pliki źródłowe</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Stone.h">
@@ -54,6 +57,9 @@
       <Filter>Pliki źródłowe</Filter>
     </ClInclude>
     <ClInclude Include="gameState.h">
+      <Filter>Pliki źródłowe</Filter>
+    </ClInclude>
+    <ClInclude Include="Scores.h">
       <Filter>Pliki źródłowe</Filter>
     </ClInclude>
   </ItemGroup>

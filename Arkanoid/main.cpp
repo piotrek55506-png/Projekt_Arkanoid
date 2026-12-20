@@ -63,7 +63,7 @@ int main()
 						}
 						else if (selected == 2)
 						{
-							std::cout << "Ostatnie wyniki\n";
+							std::cout << "Ostatnie wyniki\n\n";
 							currentState = GameState::Scores;
 						}
 						else if (selected == 3)
@@ -77,12 +77,24 @@ int main()
 				{
 					if (event.key.code == sf::Keyboard::Escape)
 					{
+						game.zapiszWynik();
+						if (!game.saveRekord())
+						{
+							std::cerr << "Blad wczytania zapisu!\n\n";
+						}
 						currentState = GameState::Menu;
 					}
 					else if (event.key.code == sf::Keyboard::F5)
 					{
-						game.captureState();
-						std::cout << "\nGra zapisana!\n\n";
+						game.zapiszWynik();
+						if (!game.captureState())
+						{
+							std::cerr << "Blad wczytania zapisu!\n\n";
+						}
+						else
+						{
+							std::cout << "Gra zapisana!\n\n";
+						}
 					}
 				}
 				else if (currentState == GameState::Scores)
@@ -113,18 +125,18 @@ int main()
 		{
 			if (game.load())
 			{
-				std::cout << "\nWczytywanie gry\n\n";
+				std::cout << "Wczytywanie gry\n\n";
 				currentState = GameState::Playing;
 			}
 			else
 			{
-				std::cerr << "\nBlad wczytania zapisu!\n\n";
+				std::cerr << "Blad wczytania zapisu!\n\n";
 				currentState = GameState::Menu;
 			}
 		}
 		else if (currentState == GameState::Scores)
 		{
-			//dodaj cos w przyszlosci
+			game.scores(window);
 		}
 
 		window.display();

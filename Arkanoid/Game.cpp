@@ -11,7 +11,8 @@ Game::Game()
 	m_bloki(),
 	m_state(),
 	m_licznik(0),
-	m_gameOver(false)
+	m_gameOver(false),
+	m_scores()
 {
 	reset();
 }
@@ -68,11 +69,11 @@ void Game::update(sf::Time dt)
 
 	if (m_pilka.collidePaddle(m_paletka))
 	{
-		std::cout << "HIT PADDLE!\n";
+		std::cout << "HIT PADDLE!\n\n";
 	}
 	if (m_pilka.getY() - m_pilka.getR() >= height)
 	{
-		std::cout << "YOU LOST!\nGAME OVER!\nGained points: " << m_licznik << "\n";
+		std::cout << "YOU LOST!\nGAME OVER!\nGained points: " << m_licznik << "\n\n";
 		m_gameOver = true;
 		return;
 	}
@@ -90,7 +91,7 @@ void Game::update(sf::Time dt)
 		{
 			m_bloki[i].trafienie();
 			m_licznik++;
-			std::cout << "HIT BLOCK!, Points: " << m_licznik << "\n";
+			std::cout << "HIT BLOCK!, Points: " << m_licznik << "\n\n";
 			m_pilka.bounceY();
 			break;
 		}
@@ -106,7 +107,7 @@ void Game::update(sf::Time dt)
 	}
 	if (destroyedCounter == m_bloki.size())
 	{
-		std::cout << "YOU WON!\nGained Points: " << m_licznik << "\n";
+		std::cout << "YOU WON!\nGained Points: " << m_licznik << "\n\n";
 		m_gameOver = true;
 	}
 }
@@ -121,10 +122,18 @@ void Game::render(sf::RenderTarget& target)
 	}
 }
 
-void Game::captureState()
+bool Game::captureState()
 {
-	m_state.capture(m_licznik, m_paletka, m_pilka, m_bloki);
-	m_state.saveToFile("zapis.txt");
+	m_state.capture(m_scores.getRekord(), m_licznik, m_paletka, m_pilka, m_bloki);
+	if (!m_state.saveToFile("zapis.txt"))
+	{
+		return false;
+	}
+	if (!m_state.saveRekord("rekord.txt"))
+	{
+		return false;
+	}
+	return true;
 }
 
 bool Game::load()
@@ -133,7 +142,11 @@ bool Game::load()
 	{
 		return false;
 	}
-	m_state.apply(m_paletka, m_pilka, m_bloki, m_licznik, WymiaryBloku());
+	if (!m_state.loadRekord("rekord.txt"))
+	{
+		return false;
+	}
+	m_state.apply(m_paletka, m_pilka, m_bloki, m_scores, m_licznik, WymiaryBloku());
 	m_gameOver = false;
 	return true;
 }
@@ -141,4 +154,25 @@ bool Game::load()
 void Game::zaladujLicznik(int l)
 {
 	m_licznik = l;
+}
+
+void Game::scores(sf::RenderWindow& window)
+{
+	m_scores.draw(width, height, window);
+}
+
+void Game::zapiszWynik()
+{
+	m_scores.zapiszWynik(m_licznik);
+	m_scores.WyznaczRekord();
+}
+
+bool Game::saveRekord()
+{
+	m_state.capture(m_scores.getRekord(), m_licznik, m_paletka, m_pilka, m_bloki);
+	if (!m_state.saveRekord("rekord.txt"))
+	{
+		return false;
+	}
+	return true;
 }

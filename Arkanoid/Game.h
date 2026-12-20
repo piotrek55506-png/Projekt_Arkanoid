@@ -5,6 +5,7 @@
 #include "Pilka.h"
 #include "Stone.h"
 #include "gameState.h"
+#include "Scores.h"
 
 class Game
 {
@@ -22,6 +23,7 @@ private:
 	gameState m_state;
 	int m_licznik;
 	bool m_gameOver;
+	Scores m_scores;
 
 	sf::Vector2f WymiaryBloku() const;
 
@@ -30,7 +32,10 @@ public:
 	void reset();
 	void update(sf::Time dt);
 	void render(sf::RenderTarget& target);
-	void captureState();
+	bool captureState();
 	bool load();
 	void zaladujLicznik(int l);
+	void scores(sf::RenderWindow& window);
+	void zapiszWynik();
+	bool saveRekord();
 };
