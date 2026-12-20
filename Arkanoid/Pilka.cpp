@@ -70,27 +70,36 @@ void Pilka::draw(sf::RenderTarget& target)
     target.draw(shape);
 }
 
-float Pilka::getX()
+void Pilka::reset(sf::Vector2f ballPosision, sf::Vector2f ballVelocity)
+{
+    x = ballPosision.x;
+    y = ballPosision.y;
+    Vx = ballVelocity.x;
+    Vy = ballVelocity.y;
+    shape.setPosition(x, y);
+}
+
+float Pilka::getX() const
 {
     return x;
 }
 
-float Pilka::getY()
+float Pilka::getY() const
 {
     return y;
 }
 
-float Pilka::getVx()
+float Pilka::getVx() const
 {
     return Vx;
 }
 
-float Pilka::getVy()
+float Pilka::getVy() const
 {
     return Vy;
 }
 
-float Pilka::getR()
+float Pilka::getR() const
 {
     return promien;
 }

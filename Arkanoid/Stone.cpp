@@ -11,8 +11,19 @@ const std::array<sf::Color, 4> Stone::colorLUT = {
 
 Stone::Stone(sf::Vector2f startPos, sf::Vector2f rozmiar, int L)
 {
+	x = startPos.x;
+	y = startPos.y;
+	szerokosc = rozmiar.x;
+	wysokosc = rozmiar.y;
 	punktyZycia = L;
-	jestZniszczony = false;
+	if (punktyZycia == 0)
+	{
+		jestZniszczony = true;
+	}
+	else
+	{
+		jestZniszczony = false;
+	}
 	this->setPosition(startPos);
 	this->setSize(rozmiar);
 	this->setOutlineThickness(2.f);
@@ -42,7 +53,7 @@ void Stone::trafienie()
 	}
 }
 
-bool Stone::isDestroyed()
+bool Stone::isDestroyed() const
 {
 	return jestZniszczony;
 }
@@ -53,4 +64,29 @@ void Stone::draw(sf::RenderTarget& target)
 	{
 		target.draw(*this);
 	}
+}
+
+int Stone::getHP() const
+{
+	return punktyZycia;
+}
+
+float Stone::getX() const
+{
+	return x;
+}
+
+float Stone::getY() const
+{
+	return y;
+}
+
+float Stone::getSzerokosc() const
+{
+	return szerokosc;
+}
+
+float Stone::getWysokosc() const
+{
+	return wysokosc;
 }

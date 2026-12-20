@@ -20,9 +20,10 @@ public:
     void collideWalls(float width, float height);
     bool collidePaddle(Paletka& p);
     void draw(sf::RenderTarget& target);
-    float getX();
-    float getY();
-    float getVx();
-    float getVy();
-    float getR();
+    void reset(sf::Vector2f ballPosision, sf::Vector2f ballVelocity);
+    float getX() const;
+    float getY() const;
+    float getVx() const;
+    float getVy() const;
+    float getR() const;
 };

@@ -1,5 +1,6 @@
-#include "Game.h"
 #include <iostream>
+#include "Game.h"
+#include "gameState.h"
 
 const float Game::width = 640.f;
 const float Game::height = 480.f;
@@ -8,10 +9,17 @@ Game::Game()
 	: m_paletka(320.f, 440.f, 100.f, 20.f, 8.f),
 	m_pilka(320.f, 250.f, 4.f, 3.f, 8.f),
 	m_bloki(),
+	m_state(),
 	m_licznik(0),
 	m_gameOver(false)
 {
 	reset();
+}
+
+sf::Vector2f Game::WymiaryBloku() const
+{
+	const float ROZMIAR_BLOKU_X = (width - (ILOSC_KOLUMN - 1) * ODSTEP_X) / ILOSC_KOLUMN;
+	return sf::Vector2f(ROZMIAR_BLOKU_X, ROZMIAR_BLOKU_Y);
 }
 
 void Game::reset()
@@ -22,10 +30,7 @@ void Game::reset()
 	m_licznik = 0;
 	m_gameOver = false;
 
-	const int ILOSC_KOLUMN = 6;
-	const int ILOSC_WIERSZY = 7;
-	const float ROZMIAR_BLOKU_Y = 25.f;
-	const float ROZMIAR_BLOKU_X = (width - (ILOSC_KOLUMN - 1) * 2.f) / ILOSC_KOLUMN;
+	const float ROZMIAR_BLOKU_X = WymiaryBloku().x;
 
 	for (int y = 0; y < ILOSC_WIERSZY; y++)
 	{
@@ -92,7 +97,7 @@ void Game::update(sf::Time dt)
 	}
 
 	int destroyedCounter = 0;
-	for (int i = 0; i < m_bloki.size(); i++)
+	for (std::size_t i = 0; i < m_bloki.size(); i++)
 	{
 		if (m_bloki[i].isDestroyed())
 		{
@@ -114,4 +119,26 @@ void Game::render(sf::RenderTarget& target)
 	{
 		m_bloki[i].draw(target);
 	}
+}
+
+void Game::captureState()
+{
+	m_state.capture(m_licznik, m_paletka, m_pilka, m_bloki);
+	m_state.saveToFile("zapis.txt");
+}
+
+bool Game::load()
+{
+	if (!m_state.loadFromFile("zapis.txt"))
+	{
+		return false;
+	}
+	m_state.apply(m_paletka, m_pilka, m_bloki, m_licznik, WymiaryBloku());
+	m_gameOver = false;
+	return true;
+}
+
+void Game::zaladujLicznik(int l)
+{
+	m_licznik = l;
 }

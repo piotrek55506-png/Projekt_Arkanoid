@@ -3,13 +3,18 @@
 #include "Game.h"
 #include "Menu.h"
 
-
-enum class GameState { Menu, Playing, Scores, Exiting };
+enum class GameState { Menu, Playing, Load, Scores, Exiting };
 
 int main()
 {
 	//sterowanie
-	std::cout << "--Sterowanie--\n\n[DownArrow]/[UpArrow] - wybor opcji w menu\n[Enter] - Zatwierdz opcje\n[Esc] - Powrot do menu\n[LeftArrow] - ruch paletki w lewo\n[RightArrow] - ruch paletki w prawo\n\n";
+	std::cout << "--Sterowanie--\n\n"
+		<< "[DownArrow] / [UpArrow] - wybor opcji w menu\n"
+		<< "[Enter] - Zatwierdz opcje\n"
+		<< "[Esc] - Powrot do menu\n"
+		<< "[LeftArrow] - ruch paletki w lewo\n"
+		<< "[RightArrow] - ruch paletki w prawo\n"
+		<< "[F5] - zapis gry\n\n";
 
 	sf::RenderWindow window(sf::VideoMode(640.f, 480.f), "Arkanoid");
 	window.setFramerateLimit(60);
@@ -54,10 +59,14 @@ int main()
 						}
 						else if (selected == 1)
 						{
+							currentState = GameState::Load;
+						}
+						else if (selected == 2)
+						{
 							std::cout << "Ostatnie wyniki\n";
 							currentState = GameState::Scores;
 						}
-						else if (selected == 2)
+						else if (selected == 3)
 						{
 							currentState = GameState::Exiting;
 							window.close();
@@ -69,6 +78,11 @@ int main()
 					if (event.key.code == sf::Keyboard::Escape)
 					{
 						currentState = GameState::Menu;
+					}
+					else if (event.key.code == sf::Keyboard::F5)
+					{
+						game.captureState();
+						std::cout << "\nGra zapisana!\n\n";
 					}
 				}
 				else if (currentState == GameState::Scores)
@@ -95,6 +109,19 @@ int main()
 		{
 			game.render(window);
 		}
+		else if (currentState == GameState::Load)
+		{
+			if (game.load())
+			{
+				std::cout << "\nWczytywanie gry\n\n";
+				currentState = GameState::Playing;
+			}
+			else
+			{
+				std::cerr << "\nBlad wczytania zapisu!\n\n";
+				currentState = GameState::Menu;
+			}
+		}
 		else if (currentState == GameState::Scores)
 		{
 			//dodaj cos w przyszlosci
@@ -105,4 +132,3 @@ int main()
 
 	return 0;
 }
-

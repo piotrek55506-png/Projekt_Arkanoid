@@ -45,22 +45,29 @@ void Paletka::draw(sf::RenderTarget& target)
     target.draw(shape);
 }
 
-float Paletka::getX()
+void Paletka::setPosision(sf::Vector2f paddlePosision)
+{
+    x = paddlePosision.x;
+    y = paddlePosision.y;
+    shape.setPosition(x, y);
+}
+
+float Paletka::getX() const
 {
     return x;
 }
 
-float Paletka::getY()
+float Paletka::getY() const
 {
     return y;
 }
 
-float Paletka::getSzerokosc()
+float Paletka::getSzerokosc() const
 {
     return szerokosc;
 }
 
-float Paletka::getWysokosc()
+float Paletka::getWysokosc() const
 {
     return wysokosc;
 }

@@ -16,10 +16,9 @@ public:
     void moveRight();
     void clampToBounds(float width);
     void draw(sf::RenderTarget& target);
-    float getX();
-    float getY();
-    float getSzerokosc();
-    float getWysokosc();
+    void setPosision(sf::Vector2f paddlePosision);
+    float getX() const;
+    float getY() const;
+    float getSzerokosc() const;
+    float getWysokosc() const;
 };
-
-
